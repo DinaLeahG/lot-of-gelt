@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c1640">
+  <title>Who Wants to Win a Lot of Gelt?</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Figtree:wght@400;600;700;800&display=swap">
+  <link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body>
+  <main class="stage">
+    <header class="top">
+      <div class="brand">
+        <span class="coin logo" aria-hidden="true">G</span>
+        <span class="brand-text">Who Wants to Win <b>a Lot of Gelt?</b></span>
+      </div>
+      <div class="meta">
+        <button type="button" class="icon-btn" id="soundBtn"></button>
+        <details class="menu" id="menu">
+          <summary class="icon-btn" aria-label="Menu">⋯</summary>
+          <div class="menu-list">
+            <button type="button" data-act="restart">Play again (same teams)</button>
+            <button type="button" data-act="setup">New game / edit questions</button>
+          </div>
+        </details>
+      </div>
+    </header>
+
+    <!-- Setup -->
+    <section class="panel setup" id="setup" hidden>
+      <h1>New game</h1>
+      <form id="setupForm">
+        <div class="team-inputs">
+          <label>Team 1<input id="name0" maxlength="24" placeholder="The Latkes" required></label>
+          <label>Team 2 <span class="opt">(leave empty for one team)</span><input id="name1" maxlength="24" placeholder="The Sufganiyot"></label>
+        </div>
+        <label>Questions · <span class="opt">question | correct answer | wrong | wrong | wrong — one per line</span>
+          <textarea id="bank" spellcheck="false"></textarea>
+        </label>
+        <div class="row between">
+          <label class="check"><input type="checkbox" id="shuffle" checked> Shuffle the question order</label>
+          <span class="opt" id="bankCount"></span>
+        </div>
+        <div class="row end">
+          <button type="button" class="btn ghost" id="resetBank">Use the Chanukah questions</button>
+          <button class="btn gold xl" type="submit">Start game</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Game -->
+    <section class="game" id="game" hidden>
+      <aside class="team" id="team0"></aside>
+      <div class="center" id="center"></div>
+      <aside class="team" id="team1"></aside>
+    </section>
+  </main>
+
+  <!-- Ask the class / Call the teacher -->
+  <div class="overlay" id="overlay" hidden></div>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="questions.js?v=1"></script>
+  <script src="sound.js?v=1"></script>
+  <script src="game.js?v=1"></script>
+</body>
+</html>
