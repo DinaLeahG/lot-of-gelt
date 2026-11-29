@@ -60,7 +60,7 @@
 
   function showSetup() {
     clearTimers();
-    S.setMode("party");
+    S.setMode("off");
     $("setup").hidden = false;
     $("game").hidden = true;
     const prev = st && st.setup;
@@ -181,7 +181,7 @@
     $("team1").hidden = st.teams.length === 1;
     renderCenter();
     renderOverlay();
-    S.setMode(st.phase === "question" ? "think" : st.phase === "over" ? "party" : "off");
+    S.setMode(st.phase === "question" ? "think" : "off");
   }
 
   // Team panel: name, score, a stack of 10 gelt coins (one per correct answer) and their lifelines.
@@ -278,6 +278,7 @@
         <div class="win-sub">${sub}</div>
         <div class="final">${st.teams.map((t) => `<div class="final-row ${t.score === top ? "top" : ""}">
           <span>${esc(t.name)}</span><b>${money(t.score)}</b></div>`).join("")}</div>
+        <iframe class="song" title="Those Were the Nights, on Apple Music" allow="autoplay *; encrypted-media *;" frameborder="0" height="150" sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation" src="https://embed.music.apple.com/us/album/those-were-the-nights/1598164073?i=1598164081"></iframe>
         <div class="row center">
           <button type="button" class="btn gold xl" data-act="restart">Play again</button>
           <button type="button" class="btn ghost" data-act="setup">New game</button>

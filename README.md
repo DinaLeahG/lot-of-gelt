@@ -24,6 +24,10 @@ question | correct answer | wrong answer | wrong answer | wrong answer
 
 The answers are shuffled when the game starts. A game is saved in the browser, so refreshing the page doesn't lose it.
 
+## Music
+
+The setup and win screens have an Apple Music player for "Those Were the Nights" (Yeshiva Boys Choir). Click play to start it. Anyone not signed in to Apple Music hears a 30-second preview.
+
 ## Files
 
 | File | What it is |
@@ -31,7 +35,7 @@ The answers are shuffled when the game starts. A game is saved in the browser, s
 | `index.html` | The page |
 | `game.js` | Game rules and screens |
 | `questions.js` | The starting 30 questions |
-| `sound.js` | Music and sound effects (made in the browser, no audio files) |
+| `sound.js` | Thinking music and sound effects (made in the browser, no audio files) |
 | `styles.css`, `favicon.svg` | Look and icon |
 
 No server or database is needed: open `index.html` or host it on GitHub Pages.

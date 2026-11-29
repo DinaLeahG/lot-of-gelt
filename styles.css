@@ -78,6 +78,8 @@ body::before {
 /* ---------- setup ---------- */
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 22px; padding: 26px; }
 .setup { max-width: 900px; width: 100%; margin: 0 auto; }
+/* Apple Music player ("Those Were the Nights") on the setup and win screens */
+.song { display: block; width: 100%; max-width: 660px; height: 150px; overflow: hidden; background: transparent; border: 0; border-radius: 12px; margin: 0 auto 20px; }
 h1 { font: 700 32px var(--display); margin: 0 0 16px; }
 form { display: grid; gap: 16px; }
 .team-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }

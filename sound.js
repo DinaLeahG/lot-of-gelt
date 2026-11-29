@@ -8,17 +8,9 @@ window.GeltSound = (function () {
   const listeners = [];
   const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
-  // "party": a bouncy Chanukah-flavoured groove in D minor (Dm – Gm – A – Dm), for setup and the win screen.
   // "think": a quiet pulse with a heartbeat, while a team is thinking.
-  const PARTY_STEP = 60 / 128 / 2;
+  // (The setup and win screens have an Apple Music player instead of background music.)
   const THINK_STEP = 60 / 70 / 2;
-  const PROG = [[62, [0, 3, 7]], [67, [0, 3, 7]], [69, [0, 4, 7]], [62, [0, 3, 7]]];
-  const TUNE = [ // semitones above D5 per eighth note, null = rest (one bar per chord)
-    [0, null, 3, 2, 0, null, -2, null],
-    [-2, null, 0, -2, -4, null, -5, null],
-    [-5, -1, 2, null, 5, 4, 2, null],
-    [0, null, 7, null, 0, null, null, null]
-  ];
 
   function init() {
     if (ctx) return true;
@@ -72,16 +64,6 @@ window.GeltSound = (function () {
     s.start(t); s.stop(t + dur + 0.02);
   }
 
-  function playParty(s, t) {
-    const bar = Math.floor(s / 8) % 4, b = s % 8, [root, shape] = PROG[bar];
-    if (b % 2 === 0) tone(mtof(root - 24 + (b === 4 ? 7 : 0)), t, PARTY_STEP * 1.7, "triangle", 0.3, music);
-    if (b === 1 || b === 3 || b === 5 || b === 7) shape.forEach((x) => tone(mtof(root + x), t, PARTY_STEP * 0.6, "square", 0.025, music));
-    if (b === 0 || b === 4) thump(t, 0.6);
-    if (b === 2 || b === 6) hiss(t, 0.1, 0.18, 1800);
-    hiss(t, 0.03, 0.05, 8000);
-    const n = TUNE[bar][b];
-    if (n != null) tone(mtof(74 + n), t, PARTY_STEP * 1.6, "triangle", 0.09, music);
-  }
   function playThink(s, t) {
     const b = s % 8;
     if (b === 0) { thump(t, 0.5, music, 90, 40); thump(t + 0.18, 0.35, music, 80, 38); }      // heartbeat
@@ -90,10 +72,10 @@ window.GeltSound = (function () {
   }
   function schedule() {
     if (!ready()) return;
-    const len = mode === "think" ? THINK_STEP : PARTY_STEP;
+    const len = THINK_STEP;
     if (next < ctx.currentTime) next = ctx.currentTime + 0.05;
     while (next < ctx.currentTime + 0.2) {
-      (mode === "think" ? playThink : playParty)(step, next);
+      playThink(step, next);
       next += len; step++;
     }
   }
