@@ -26,7 +26,7 @@ The answers are shuffled when the game starts. A game is saved in the browser, s
 
 ## Music
 
-The setup and win screens have an Apple Music player for "Those Were the Nights" (Yeshiva Boys Choir). Click play to start it. Anyone not signed in to Apple Music hears a 30-second preview.
+The song in `music/song.m4a` (or `music/song.mp3`) loops for the whole game once you click anywhere, and gets quieter while a team is thinking. The 🔊 slider at the top sets its volume; click the speaker to mute everything.
 
 ## Files
 

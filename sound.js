@@ -1,16 +1,36 @@
-// Music and sound effects, made live with the Web Audio API (no audio files, all original).
+// Background song (music/song.m4a or music/song.mp3) plus sound effects made live with the Web Audio API.
 // Browsers only allow sound after a click or key press, so the first one unlocks it.
 window.GeltSound = (function () {
   "use strict";
-  let ctx = null, master = null, music = null, noise = null;
-  let enabled = localStorage.getItem("gelt-sound") !== "off";
-  let mode = "off", timer = null, step = 0, next = 0;
-  const listeners = [];
+  let ctx = null, master = null, noise = null;
+  let mode = "off";
+
+  // The song loops the whole game while sound is on, and gets quieter while a team is thinking.
+  const song = document.createElement("audio");
+  song.loop = true; song.preload = "auto";
+  song.innerHTML = '<source src="music/song.m4a" type="audio/mp4"><source src="music/song.mp3" type="audio/mpeg">';
+  // The volume slider (0–1, saved) sets the song's volume; it's 35% of that while a team is thinking.
+  // At 0 everything is muted, sound effects included.
+  let musicVol = parseFloat(localStorage.getItem("gelt-music-vol"));
+  if (!(musicVol >= 0 && musicVol <= 1)) musicVol = 0.7;
+  const enabled = () => musicVol > 0;
+  const songVolume = () => musicVol * (mode === "think" ? 0.35 : 1);
+  function setMusicVolume(v) {
+    const wasOn = enabled();
+    musicVol = Math.min(1, Math.max(0, v));
+    localStorage.setItem("gelt-music-vol", musicVol);
+    if (enabled() !== wasOn) {
+      if (master) master.gain.setTargetAtTime(enabled() ? 0.6 : 0, ctx.currentTime, 0.05);
+      syncSong();
+    } else song.volume = songVolume();
+  }
+  function syncSong() {
+    song.volume = songVolume();
+    if (enabled()) song.play().catch(() => {}); // refused until the first click: retried by unlock()
+    else song.pause();
+  }
   const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
-  // "think": a quiet pulse with a heartbeat, while a team is thinking.
-  // (The setup and win screens have an Apple Music player instead of background music.)
-  const THINK_STEP = 60 / 70 / 2;
 
   function init() {
     if (ctx) return true;
@@ -18,21 +38,20 @@ window.GeltSound = (function () {
     if (!AC) return false;
     ctx = new AC();
     master = ctx.createGain();
-    master.gain.value = enabled ? 0.6 : 0;
+    master.gain.value = enabled() ? 0.6 : 0;
     master.connect(ctx.destination);
-    music = ctx.createGain();
-    music.gain.value = 0.45;
-    music.connect(master);
     noise = ctx.createBuffer(1, ctx.sampleRate * 0.5, ctx.sampleRate);
     const d = noise.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    ctx.onstatechange = () => listeners.forEach((fn) => fn());
     return true;
   }
-  function unlock() { if (init() && ctx.state === "suspended") ctx.resume(); }
+  function unlock() {
+    if (init() && ctx.state === "suspended") ctx.resume();
+    if (enabled() && song.paused) syncSong();
+  }
   ["pointerdown", "keydown"].forEach((ev) => document.addEventListener(ev, unlock, true));
   const ready = () => !!ctx && ctx.state === "running";
-  const live = () => enabled && ready();
+  const live = () => enabled() && ready();
 
   function tone(freq, t, dur, type, vol, dest, attack) {
     const o = ctx.createOscillator(), g = ctx.createGain();
@@ -51,7 +70,7 @@ window.GeltSound = (function () {
     o.frequency.exponentialRampToValueAtTime(to || 42, t + 0.14);
     g.gain.setValueAtTime(vol, t);
     g.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
-    o.connect(g); g.connect(dest || music);
+    o.connect(g); g.connect(dest || master);
     o.start(t); o.stop(t + 0.32);
   }
   function hiss(t, dur, vol, highpass, dest) {
@@ -60,41 +79,15 @@ window.GeltSound = (function () {
     f.type = "highpass"; f.frequency.value = highpass;
     g.gain.setValueAtTime(vol, t);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    s.connect(f); f.connect(g); g.connect(dest || music);
+    s.connect(f); f.connect(g); g.connect(dest || master);
     s.start(t); s.stop(t + dur + 0.02);
-  }
-
-  function playThink(s, t) {
-    const b = s % 8;
-    if (b === 0) { thump(t, 0.5, music, 90, 40); thump(t + 0.18, 0.35, music, 80, 38); }      // heartbeat
-    if (b % 2 === 1) tone(mtof(62 + (Math.floor(s / 16) % 2 ? 1 : 0)), t, THINK_STEP * 0.5, "sine", 0.05, music);
-    if (b === 0) [50, 57, 62].forEach((m) => tone(mtof(m + (Math.floor(s / 16) % 2 ? 1 : 0)), t, THINK_STEP * 8, "sine", 0.03, music, 0.4));
-  }
-  function schedule() {
-    if (!ready()) return;
-    const len = THINK_STEP;
-    if (next < ctx.currentTime) next = ctx.currentTime + 0.05;
-    while (next < ctx.currentTime + 0.2) {
-      playThink(step, next);
-      next += len; step++;
-    }
   }
 
   // ---------- public ----------
   function setMode(m) {
     if (m === mode) return;
     mode = m;
-    step = 0; next = 0;
-    if (m === "off") { clearInterval(timer); timer = null; return; }
-    if (!timer) timer = setInterval(schedule, 40);
-  }
-  function toggle() {
-    enabled = !enabled;
-    localStorage.setItem("gelt-sound", enabled ? "on" : "off");
-    unlock();
-    if (master) master.gain.setTargetAtTime(enabled ? 0.6 : 0, ctx.currentTime, 0.05);
-    listeners.forEach((fn) => fn());
-    return enabled;
+    song.volume = songVolume();
   }
   const now = () => ctx.currentTime;
 
@@ -143,7 +136,7 @@ window.GeltSound = (function () {
   }
 
   return {
-    setMode, toggle, unlock, select, lock, drumroll, correct, wrong, lifeline, tick, coins, fanfare,
-    enabled: () => enabled, ready, onchange: (fn) => listeners.push(fn)
+    setMode, unlock, select, lock, drumroll, correct, wrong, lifeline, tick, coins, fanfare,
+    setMusicVolume, musicVolume: () => musicVol
   };
 })();

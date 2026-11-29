@@ -49,7 +49,12 @@ body::before {
   height: 40px; min-width: 40px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line);
   background: var(--panel); color: #fff; font: 700 15px var(--body); cursor: pointer; display: grid; place-items: center;
 }
-.icon-btn.nudge { background: var(--gold); color: #2a1a00; border-color: transparent; animation: throb 1.6s ease-in-out infinite; }
+.music-vol {
+  height: 40px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel);
+  display: flex; align-items: center; gap: 6px;
+}
+.music-vol button { background: none; border: 0; padding: 0; font-size: 18px; line-height: 1; cursor: pointer; width: 24px; }
+.music-vol input { width: 90px; accent-color: var(--gold); cursor: pointer; }
 .menu { position: relative; }
 .menu summary { list-style: none; }
 .menu summary::-webkit-details-marker { display: none; }
@@ -78,8 +83,6 @@ body::before {
 /* ---------- setup ---------- */
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 22px; padding: 26px; }
 .setup { max-width: 900px; width: 100%; margin: 0 auto; }
-/* Apple Music player ("Those Were the Nights") on the setup and win screens */
-.song { display: block; width: 100%; max-width: 660px; height: 150px; overflow: hidden; background: transparent; border: 0; border-radius: 12px; margin: 0 auto 20px; }
 h1 { font: 700 32px var(--display); margin: 0 0 16px; }
 form { display: grid; gap: 16px; }
 .team-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }

@@ -278,7 +278,6 @@
         <div class="win-sub">${sub}</div>
         <div class="final">${st.teams.map((t) => `<div class="final-row ${t.score === top ? "top" : ""}">
           <span>${esc(t.name)}</span><b>${money(t.score)}</b></div>`).join("")}</div>
-        <iframe class="song" title="Those Were the Nights, on Apple Music" allow="autoplay *; encrypted-media *;" frameborder="0" height="150" sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation" src="https://embed.music.apple.com/us/album/those-were-the-nights/1598164073?i=1598164081"></iframe>
         <div class="row center">
           <button type="button" class="btn gold xl" data-act="restart">Play again</button>
           <button type="button" class="btn ghost" data-act="setup">New game</button>
@@ -371,15 +370,22 @@
     }
   });
 
-  // Sound button: shows "Tap for sound" until the browser allows audio.
-  function paintSound() {
-    const b = $("soundBtn"), on = S.enabled(), ready = S.ready();
-    b.textContent = !on ? "🔇" : ready ? "🔊" : "🔈 Tap for sound";
-    b.classList.toggle("nudge", on && !ready);
+  // Volume: the slider sets the song's volume (0 mutes everything); the speaker icon mutes and unmutes.
+  const vol = $("musicVol"), volIcon = $("volIcon");
+  let unmuteTo = S.musicVolume() || 0.7;
+  function paintVol() {
+    const v = S.musicVolume();
+    vol.value = Math.round(v * 100);
+    volIcon.textContent = v === 0 ? "🔇" : v < 0.34 ? "🔈" : v < 0.67 ? "🔉" : "🔊";
+    volIcon.setAttribute("aria-label", v === 0 ? "Unmute" : "Mute");
   }
-  $("soundBtn").addEventListener("click", () => { if (S.enabled() && !S.ready()) S.unlock(); else S.toggle(); paintSound(); });
-  S.onchange(paintSound);
-  paintSound();
+  vol.addEventListener("input", () => { S.setMusicVolume(vol.value / 100); if (vol.value > 0) unmuteTo = vol.value / 100; paintVol(); });
+  volIcon.addEventListener("click", () => {
+    S.unlock();
+    S.setMusicVolume(S.musicVolume() ? 0 : unmuteTo);
+    paintVol();
+  });
+  paintVol();
 
   // ---------- start ----------
   if (st && st.teams) {
