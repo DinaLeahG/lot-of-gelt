@@ -196,10 +196,18 @@ textarea { min-height: 300px; font-size: 14px; line-height: 1.6; resize: vertica
 
 /* ---------- lifeline overlay ---------- */
 .overlay { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(4, 8, 30, .78); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
-.overlay-card { text-align: center; padding: 36px 48px; border-radius: 28px; background: #142364; border: 2px solid var(--gold); animation: pop .45s var(--bounce); max-width: 92vw; }
-.overlay-icon { font-size: 64px; }
-.overlay-card h2 { font: 700 46px var(--display); margin: 6px 0 4px; color: var(--gold); }
-.overlay-card p { font-size: 22px; margin: 0 0 22px; color: var(--muted); }
+.overlay-card { text-align: center; padding: 28px 36px; border-radius: 28px; background: #142364; border: 2px solid var(--gold); animation: pop .45s var(--bounce); width: min(1100px, 94vw); max-height: 94vh; overflow: auto; }
+.overlay-head { display: flex; align-items: center; justify-content: center; gap: 18px; text-align: left; margin-bottom: 16px; }
+.overlay-icon { font-size: 56px; }
+.overlay-card h2 { font: 700 40px/1.1 var(--display); margin: 0; color: var(--gold); }
+.overlay-card p { font-size: 20px; margin: 2px 0 0; color: var(--muted); }
+.overlay-q { font: 600 clamp(22px, 2.6vw, 36px)/1.25 var(--display); text-wrap: balance; margin: 0 0 18px; }
+.overlay-body { display: flex; align-items: center; gap: 28px; margin-bottom: 22px; }
+.overlay-body .answers { flex: 1; }
+.overlay-body .answer { min-height: 64px; cursor: default; }
+.overlay-body .timer { width: 180px; margin: 0; flex: none; }
+.overlay-body .timer span { font-size: 80px; }
+@media (max-width: 800px) { .overlay-body { flex-direction: column; } }
 .timer {
   --p: 1; --c: var(--gold); position: relative; width: 220px; aspect-ratio: 1; margin: 0 auto 26px; border-radius: 50%;
   display: grid; place-items: center; background: conic-gradient(var(--c) calc(var(--p) * 360deg), rgba(255, 255, 255, .1) 0);

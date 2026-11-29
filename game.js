@@ -293,11 +293,21 @@
     if (!o) { el.hidden = true; return; }
     const isClass = o.kind === "klass";
     el.hidden = false;
+    // The question and its answers stay on screen (minus any 50:50 removed) so everyone can follow along.
+    const q = question();
+    const answers = q.answers.map((a, i) => st.gone.includes(i) ? "" :
+      `<div class="answer"><span class="letter">${LETTERS[i]}</span><span class="text">${esc(a)}</span></div>`).join("");
     el.innerHTML = `<div class="overlay-card">
-        <div class="overlay-icon">${isClass ? "✋" : "📞"}</div>
-        <h2>${isClass ? "Ask the class" : "Call the teacher"}</h2>
-        <p>${isClass ? "Hands up for A, B, C or D!" : `${esc(team().name)}, you have 30 seconds.`}</p>
-        <div class="timer" id="lifeTimer"><span id="lifeNum"></span></div>
+        <div class="overlay-head">
+          <span class="overlay-icon">${isClass ? "✋" : "📞"}</span>
+          <div><h2>${isClass ? "Ask the class" : "Call the teacher"}</h2>
+          <p>${isClass ? "Hands up for A, B, C or D!" : `${esc(team().name)}, you have 30 seconds.`}</p></div>
+        </div>
+        <div class="overlay-q">${esc(q.q)}</div>
+        <div class="overlay-body">
+          <div class="answers">${answers}</div>
+          <div class="timer" id="lifeTimer"><span id="lifeNum"></span></div>
+        </div>
         <button type="button" class="btn gold" data-act="closeOverlay">Back to the question</button>
       </div>`;
     let last = null;
